@@ -7,6 +7,7 @@ import {
 } from "../controllers/studiAssociatiController.js";
 
 import { verifyUser, adminOnly } from "../middleware/authMiddlware.js";
+import { setOrdineDb } from "../middleware/ordineDbMiddleware.js";
 
 const router = express.Router({ mergeParams: true }); // 🔹 important pour récupérer ordreId et anagraficaId
 
@@ -14,9 +15,9 @@ const router = express.Router({ mergeParams: true }); // 🔹 important pour ré
 
 
 
-router.post("/", verifyUser,   createStudioAssociato);
-router.get("/", verifyUser,   getStudiByAnagrafica);
-router.put("/:id", verifyUser,   updateStudio);
-router.delete("/:id", verifyUser, adminOnly,  deleteStudio);
+router.post("/", verifyUser, setOrdineDb,  createStudioAssociato);
+router.get("/", verifyUser,  setOrdineDb,   getStudiByAnagrafica);
+router.put("/:id", verifyUser, setOrdineDb ,  updateStudio);
+router.delete("/:id", verifyUser, adminOnly, setOrdineDb,  deleteStudio);
 
 export default router;

@@ -23,9 +23,23 @@ export const connectToDatabase = async () => {
     console.log("✅ Connected to PostgreSQL via Sequelize!");
   } catch (error) {
     console.error("❌ Unable to connect to PostgreSQL:", error);
-  }
+  } 
 };
 
 // 🔹 Export par défaut Sequelize
 export default sequelize;
 
+export const getOrdineDbConnection = (ordineNumero) => {
+  const dbName = `db_ordine_${ordineNumero}`; // convention: db_ordine_X
+  return new Sequelize(
+    dbName,
+    process.env.POSTGRES_USER,
+    process.env.POSTGRES_PASSWORD,
+    {
+      host: process.env.POSTGRES_HOST || "localhost",
+      port: process.env.POSTGRES_PORT || 5432,
+      dialect: "postgres",
+      logging: false,
+    }
+  );
+};

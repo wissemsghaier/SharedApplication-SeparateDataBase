@@ -1,10 +1,10 @@
-import Recapiti from "../models/Recapiti.js";
-import Anagrafica from "../models/Anagrafica.js";
+// controllers/recapitiController.js
 
-// 🔹 Créer un recapito lié à une anagrafica
 export const createRecapito = async (req, res) => {
   try {
     const { anagraficaId } = req.params;
+    const { Anagrafica, Recapiti } = req.models;
+
     const anagrafica = await Anagrafica.findByPk(anagraficaId);
     if (!anagrafica) return res.status(404).json({ message: "Anagrafica non trouvée" });
 
@@ -15,9 +15,9 @@ export const createRecapito = async (req, res) => {
   }
 };
 
-// 🔹 Récupérer tous les recapiti d’une anagrafica
 export const getRecapitiByAnagrafica = async (req, res) => {
   try {
+    const { Recapiti } = req.models;
     const recapiti = await Recapiti.findAll({ where: { anagrafica_id: req.params.anagraficaId } });
     res.json({ success: true, count: recapiti.length, data: recapiti });
   } catch (error) {
@@ -25,9 +25,9 @@ export const getRecapitiByAnagrafica = async (req, res) => {
   }
 };
 
-// 🔹 Mettre à jour un recapito
 export const updateRecapito = async (req, res) => {
   try {
+    const { Recapiti } = req.models;
     const recapito = await Recapiti.findByPk(req.params.id);
     if (!recapito) return res.status(404).json({ message: "Non trouvé" });
 
@@ -38,9 +38,9 @@ export const updateRecapito = async (req, res) => {
   }
 };
 
-// 🔹 Supprimer un recapito
 export const deleteRecapito = async (req, res) => {
   try {
+    const { Recapiti } = req.models;
     const recapito = await Recapiti.findByPk(req.params.id);
     if (!recapito) return res.status(404).json({ message: "Non trouvé" });
 

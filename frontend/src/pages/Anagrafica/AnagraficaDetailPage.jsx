@@ -138,20 +138,20 @@ const AnagraficaDetailPage = () => {
 
   // Charger l’anagrafica
   useEffect(() => {
-    const fetchAnagrafica = async () => {
-      try {
-        const res = await axios.get(
-          `http://localhost:3000/api/ordini/${ordineId}/anagrafica/`,
-          { headers: { Authorization: `Bearer ${token}` } }
-        );
-        const found = res.data.find(item => item.id === parseInt(anagraficaId));
-        setAnagrafica(found || null);
-      } catch (err) {
-        console.error("Erreur chargement anagrafica:", err);
-      }
-    };
-    fetchAnagrafica();
-  }, [ordineId, anagraficaId, token]);
+  const fetchAnagrafica = async () => {
+    try {
+      const res = await axios.get(
+        `http://localhost:3000/api/ordini/${ordineId}/anagrafica/${anagraficaId}`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+
+      setAnagrafica(res.data.data || null);
+    } catch (err) {
+      console.error("Erreur chargement anagrafica:", err);
+    }
+  };
+  fetchAnagrafica();
+}, [ordineId, anagraficaId, token]);
 
   const tabs = [
     { key: "principale", label: "Principale", component: <PrincipaleTab ordineId={ordineId} /> },
@@ -184,7 +184,7 @@ const AnagraficaDetailPage = () => {
               {anagrafica ? `${anagrafica.an_nome} ${anagrafica.ancognom}` : `Dettaglio Anagrafica #${anagraficaId}`}
             </h2>
             <button
-              onClick={() => navigate(`/admin-dashboard/audit/anagrafica/${anagraficaId}`)}
+              onClick={() => navigate(`/admin-dashboard/audit/ordini/${ordineId}/anagrafica/${anagraficaId}`)}
               className="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg font-semibold transition"
             >
               📜 Logs

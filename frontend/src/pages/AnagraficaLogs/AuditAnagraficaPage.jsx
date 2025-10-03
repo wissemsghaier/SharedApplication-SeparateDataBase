@@ -6,7 +6,7 @@ import Navbar from "../../components/Dashboard/Navbar";
 import SideBar from "../../components/Dashboard/SideBarAdmin";
 
 const AuditAnagraficaPage = () => {
-  const { anagraficaId } = useParams();
+  const { ordineId, anagraficaId } = useParams(); // ✅ récupérer aussi ordineId
   const [logs, setLogs] = useState([]);
   const navigate = useNavigate();
   const token = localStorage.getItem("token");
@@ -15,7 +15,7 @@ const AuditAnagraficaPage = () => {
     const fetchLogs = async () => {
       try {
         const res = await axios.get(
-          `http://localhost:3000/api/audit/anagrafica/${anagraficaId}`,
+          `http://localhost:3000/api/audit/ordini/${ordineId}/anagrafica/${anagraficaId}/logs`, // ✅ corrigé
           { headers: { Authorization: `Bearer ${token}` } }
         );
         setLogs(res.data.data || []);
@@ -24,7 +24,7 @@ const AuditAnagraficaPage = () => {
       }
     };
     fetchLogs();
-  }, [anagraficaId, token]);
+  }, [ordineId, anagraficaId, token]);
 
   return (
     <div className="flex bg-gray-100 min-h-screen">

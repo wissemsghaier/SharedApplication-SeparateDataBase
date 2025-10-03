@@ -10,16 +10,16 @@ import {
 } from "../controllers/anagraficaController.js";
 
 import { verifyUser, adminOnly } from "../middleware/authMiddlware.js";
+import { setOrdineDb } from "../middleware/ordineDbMiddleware.js";
 
-const router = express.Router({ mergeParams: true }); // 🔹 important pour récupérer ordreId et anagraficaId
+const router = express.Router({ mergeParams: true }); // important pour récupérer ordreId et anagraficaId
 
-// CRUD
-router.post("/", verifyUser,  createAnagrafica);
-router.get("/", verifyUser,  getAnagraficaByOrdine);
-router.get("/:id", verifyUser,  getAnagraficaById);
-router.put("/:id", verifyUser,  updateAnagrafica);
-router.delete("/:id", verifyUser, adminOnly, deleteAnagrafica);
-router.get("/:id/view", verifyUser, getAnagraficaWithSubTables);
-
+// 🔹 CRUD routes avec middleware tenantDb
+router.post("/", verifyUser,setOrdineDb,  createAnagrafica);
+router.get("/", verifyUser,setOrdineDb, getAnagraficaByOrdine);
+router.get("/:id", verifyUser,setOrdineDb, getAnagraficaById);
+router.put("/:id", verifyUser,setOrdineDb, updateAnagrafica);
+router.delete("/:id", verifyUser, adminOnly,setOrdineDb,  deleteAnagrafica);
+router.get("/:id/view", verifyUser,setOrdineDb,  getAnagraficaWithSubTables);
 
 export default router;

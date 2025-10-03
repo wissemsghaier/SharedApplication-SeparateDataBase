@@ -11,16 +11,31 @@ import Settori from "../models/Settori.js";
 import Abilitazioni from "../models/Abilitazioni.js";
 import Titoli from "../models/Titoli.js";
 import PDFDocument from "pdfkit";
+import { createOrdineDatabase, dropOrdineDatabase, renameOrdineDatabase } from "../utils/dbUtils.js";
+
+
 
 // ------------------------------
-// 🔹 Créer un Ordine simple
+// 🔹 Créer un Ordine et sa DB
 // ------------------------------
 export const createOrdine = async (req, res) => {
   try {
     const { numero } = req.body;
+    if (!numero) return res.status(400).json({ success: false, message: "Numero obligatoire" });
+
+    // 1️⃣ Créer l'Ordine dans la DB centrale
     const newOrdine = await Ordine.create({ numero });
-    res.status(201).json({ success: true, message: "Ordine créé avec succès", data: newOrdine });
+
+    // 2️⃣ Créer la DB spécifique de cet Ordine
+    await createOrdineDatabase(numero);
+
+    res.status(201).json({  
+      success: true,
+      message: "Ordine créé et DB spécifique générée",
+      data: newOrdine,
+    });
   } catch (err) {
+    console.error(err);
     res.status(400).json({ success: false, error: err.message });
   }
 };
@@ -60,44 +75,59 @@ export const getOrdineById = async (req, res) => {
 };
 
 // ------------------------------
-// 🔹 Mettre à jour un Ordine
+// 🔹 Mettre à jour un Ordine et sa DB si numero change
 // ------------------------------
 export const updateOrdine = async (req, res) => {
   try {
     const { id } = req.params;
-    const [updated] = await Ordine.update(req.body, { where: { id } });
-    if (!updated) return res.status(404).json({ success: false, message: "Ordine non trouvé" });
-    const updatedOrdine = await Ordine.findByPk(id);
-    res.json({ success: true, message: "Ordine mis à jour", data: updatedOrdine });
+    const { numero: newNumero } = req.body;
+
+    const ordine = await Ordine.findByPk(id);
+    if (!ordine) return res.status(404).json({ success: false, message: "Ordine non trouvé" });
+
+    const oldNumero = ordine.numero;
+
+    // 1️⃣ Mettre à jour Ordine dans la DB centrale
+    await ordine.update(req.body);
+
+    // 2️⃣ Renommer la DB si le numero change
+    if (newNumero && newNumero !== oldNumero) {
+      await renameOrdineDatabase(oldNumero, newNumero);
+    }
+
+    res.json({ success: true, message: "Ordine mis à jour", data: ordine });
   } catch (err) {
+    console.error(err);
     res.status(400).json({ success: false, error: err.message });
   }
 };
 
 // ------------------------------
-// 🔹 Supprimer un Ordine
+// 🔹 Supprimer un Ordine et sa DB
 // ------------------------------
 export const deleteOrdine = async (req, res) => {
   try {
     const { id } = req.params;
     const ordine = await Ordine.findByPk(id);
-    if (!ordine) {
-      return res.status(404).json({ success: false, message: "Ordine non trouvé" });
-    }
+    if (!ordine) return res.status(404).json({ success: false, message: "Ordine non trouvé" });
 
-    // Utiliser l'alias correct : assignedUsers
-    await ordine.setAssignedUsers([]);  
+    const numero = ordine.numero;
 
-    // Supprimer l'Ordine
+    // Supprimer les assignations utilisateurs si besoin
+    await ordine.setAssignedUsers([]);
+
+    // Supprimer Ordine de la DB centrale
     await ordine.destroy();
 
-    res.json({ success: true, message: "Ordine et ses assignations supprimés avec succès" });
+    // Supprimer la DB PostgreSQL spécifique
+    await dropOrdineDatabase(numero);
+
+    res.json({ success: true, message: "Ordine et sa DB spécifique supprimés avec succès" });
   } catch (err) {
+    console.error(err);
     res.status(500).json({ success: false, error: err.message });
   }
 };
-
-
 
 
 

@@ -25,6 +25,7 @@ import titoliRoutes from "./titoliRoutes.js";
 // import auditRoutes from "./auditRoutes.js";
 
 import { verifyUser, adminOnly } from "../middleware/authMiddlware.js";
+import { setOrdineDb } from "../middleware/ordineDbMiddleware.js"; // middleware DB par Ordine
 
 const router = express.Router();
 
@@ -40,8 +41,8 @@ router.get("/user/:userId",verifyUser, getOrdiniByUser);
 
 
 
-router.get("/:id/anagrafica/list", verifyUser,  getOrdineAnagrafica);
-router.get("/:id/stampa", verifyUser, adminOnly, stampaOrdine);
+router.get("/:id/anagrafica/list", verifyUser, setOrdineDb,  getOrdineAnagrafica);
+router.get("/:id/stampa", verifyUser, adminOnly, setOrdineDb, stampaOrdine);
 
 
 
@@ -53,7 +54,7 @@ router.get("/:id/stampa", verifyUser, adminOnly, stampaOrdine);
 // 🔹 Sous-tables imbriquées
 // ------------------------------
 // Exemple : /api/ordini/:ordineId/anagrafica
-router.use("/:ordineId/anagrafica", anagraficaRoutes);
+router.use("/:ordineId/anagrafica", setOrdineDb, anagraficaRoutes);
 router.use("/:ordineId/anagrafica/:anagraficaId/abilitazioni", abilitazioniRoutes);
 router.use("/:ordineId/anagrafica/:anagraficaId/albo", alboRoutes);
 router.use("/:ordineId/anagrafica/:anagraficaId/recapiti", recapitiRoutes);

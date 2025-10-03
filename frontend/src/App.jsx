@@ -145,7 +145,7 @@ function AppContent() {
 
 
         {/* Audit logs Anagrafica */}
-        <Route path="/admin-dashboard/audit/anagrafica/:anagraficaId" element={<AuditAnagraficaPage />} />
+        <Route path="/admin-dashboard/audit/ordini/:ordineId/anagrafica/:anagraficaId" element={<AuditAnagraficaPage />} />
 
 
 

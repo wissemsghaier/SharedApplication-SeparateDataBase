@@ -7,6 +7,7 @@ import {
 } from "../controllers/settoriController.js";
 
 import { verifyUser, adminOnly } from "../middleware/authMiddlware.js";
+import { setOrdineDb } from "../middleware/ordineDbMiddleware.js";
 
 const router = express.Router({ mergeParams: true }); // 🔹 important pour récupérer ordreId et anagraficaId
 
@@ -16,12 +17,12 @@ const router = express.Router({ mergeParams: true }); // 🔹 important pour ré
 
 
 // Settori liés à un Albo
-router.post("/", verifyUser,  createSettore);
-router.get("/", verifyUser,  getSettoriByAlbo);
+router.post("/", verifyUser, setOrdineDb , createSettore);
+router.get("/", verifyUser, setOrdineDb,  getSettoriByAlbo);
 
 // CRUD direct sur Settore
-router.put("/:id", verifyUser,  updateSettore);
-router.delete("/:id", verifyUser, adminOnly, deleteSettore);
+router.put("/:id", verifyUser, setOrdineDb,  updateSettore);
+router.delete("/:id", verifyUser, adminOnly, setOrdineDb, deleteSettore);
 
 
 

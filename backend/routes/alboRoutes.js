@@ -8,6 +8,7 @@ import {
 import settoriRoutes from "./settoriRoutes.js"; // ✅ imbriqué ici
 
 import { verifyUser, adminOnly } from "../middleware/authMiddlware.js";
+import { setOrdineDb } from "../middleware/ordineDbMiddleware.js";
 
 const router = express.Router({ mergeParams: true }); // 🔹 important pour récupérer ordreId et anagraficaId
 
@@ -16,10 +17,10 @@ const router = express.Router({ mergeParams: true }); // 🔹 important pour ré
 // ------------------------------
 // 🔹 Albo
 // ------------------------------
-router.post("/", verifyUser,  createAlbo);
-router.get("/", verifyUser,  getAlboByAnagrafica);
-router.put("/:id", verifyUser,  updateAlbo);
-router.delete("/:id", verifyUser, adminOnly, deleteAlbo);
+router.post("/", verifyUser,setOrdineDb,   createAlbo);
+router.get("/", verifyUser, setOrdineDb ,  getAlboByAnagrafica);
+router.put("/:id", verifyUser, setOrdineDb,   updateAlbo);
+router.delete("/:id", verifyUser, setOrdineDb, adminOnly, deleteAlbo);
 
 // 🔹 Settori imbriqués sous chaque Albo
 router.use("/:alboId/settori", settoriRoutes);

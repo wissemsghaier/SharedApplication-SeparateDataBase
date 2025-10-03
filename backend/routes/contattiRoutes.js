@@ -9,6 +9,7 @@ import {
 } from "../controllers/contattiController.js";
 
 import { verifyUser, adminOnly } from "../middleware/authMiddlware.js";
+import { setOrdineDb } from "../middleware/ordineDbMiddleware.js";
 
 const router = express.Router({ mergeParams: true }); // 🔹 important pour récupérer ordreId et anagraficaId
 
@@ -18,10 +19,10 @@ const router = express.Router({ mergeParams: true }); // 🔹 important pour ré
 // ------------------------------
 // 🔹 Contatti
 // ------------------------------
-router.post("/", verifyUser,  createContatto);
-router.get("/", verifyUser,  getContattiByAnagrafica);
-router.put("/:id", verifyUser,  updateContatto);
-router.delete("/:id", verifyUser, adminOnly, deleteContatto);
+router.post("/", verifyUser, setOrdineDb,  createContatto);
+router.get("/", verifyUser, setOrdineDb ,  getContattiByAnagrafica);
+router.put("/:id", verifyUser,  setOrdineDb,  updateContatto);
+router.delete("/:id", verifyUser, setOrdineDb, adminOnly, deleteContatto);
 
 
 export default router;

@@ -1,15 +1,13 @@
-import Titoli from "../models/Titoli.js";
-import Anagrafica from "../models/Anagrafica.js";
+// controllers/titoliController.js
 
 export const createTitolo = async (req, res) => {
   try {
     const { anagraficaId } = req.params;
+    const { Anagrafica, Titoli } = req.models;
 
     const anagrafica = await Anagrafica.findByPk(anagraficaId);
-    if (!anagrafica)
-      return res.status(404).json({ message: "Anagrafica non trouvée" });
+    if (!anagrafica) return res.status(404).json({ message: "Anagrafica non trouvée" });
 
-    // Filtrer seulement les champs définis dans le modèle
     const allowedFields = [
       "ancodtit", "andattit", "ancuniti", "anuniesp",
       "anpuntit", "anlodtit", "anntit", "anclasse",
@@ -18,24 +16,20 @@ export const createTitolo = async (req, res) => {
     ];
 
     const data = {};
-    allowedFields.forEach((field) => {
-      if (req.body[field] !== undefined) data[field] = req.body[field];
-    });
-
-    // Ajouter la relation avec Anagrafica
+    allowedFields.forEach(f => { if (req.body[f] !== undefined) data[f] = req.body[f]; });
     data.anagrafica_id = anagraficaId;
 
     const titolo = await Titoli.create(data);
     res.status(201).json({ success: true, data: titolo });
   } catch (error) {
-    console.error("Erreur createTitolo:", error);
+    console.error("CREATE TITOLO ERROR:", error);
     res.status(500).json({ error: error.message });
   }
 };
 
-
 export const getTitoliByAnagrafica = async (req, res) => {
   try {
+    const { Titoli } = req.models;
     const titoli = await Titoli.findAll({ where: { anagrafica_id: req.params.anagraficaId } });
     res.json({ success: true, count: titoli.length, data: titoli });
   } catch (error) {
@@ -45,6 +39,7 @@ export const getTitoliByAnagrafica = async (req, res) => {
 
 export const updateTitolo = async (req, res) => {
   try {
+    const { Titoli } = req.models;
     const titolo = await Titoli.findByPk(req.params.id);
     if (!titolo) return res.status(404).json({ message: "Non trouvé" });
     await titolo.update(req.body);
@@ -56,6 +51,7 @@ export const updateTitolo = async (req, res) => {
 
 export const deleteTitolo = async (req, res) => {
   try {
+    const { Titoli } = req.models;
     const titolo = await Titoli.findByPk(req.params.id);
     if (!titolo) return res.status(404).json({ message: "Non trouvé" });
     await titolo.destroy();

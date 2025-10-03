@@ -1,11 +1,13 @@
-import AttivitaProfessionale from "../models/AttivitaProfessionale.js";
-import Anagrafica from "../models/Anagrafica.js";
+// controllers/attivitaController.js
 
 export const createAttivita = async (req, res) => {
   try {
     const { anagraficaId } = req.params;
+    const { Anagrafica, AttivitaProfessionale } = req.models;
+
     const anagrafica = await Anagrafica.findByPk(anagraficaId);
     if (!anagrafica) return res.status(404).json({ message: "Anagrafica non trouvée" });
+
     const attivita = await AttivitaProfessionale.create({ ...req.body, anagrafica_id: anagraficaId });
     res.status(201).json({ success: true, data: attivita });
   } catch (error) {
@@ -15,6 +17,7 @@ export const createAttivita = async (req, res) => {
 
 export const getAttivitaByAnagrafica = async (req, res) => {
   try {
+    const { AttivitaProfessionale } = req.models;
     const attivita = await AttivitaProfessionale.findAll({ where: { anagrafica_id: req.params.anagraficaId } });
     res.json({ success: true, count: attivita.length, data: attivita });
   } catch (error) {
@@ -24,6 +27,7 @@ export const getAttivitaByAnagrafica = async (req, res) => {
 
 export const updateAttivita = async (req, res) => {
   try {
+    const { AttivitaProfessionale } = req.models;
     const attivita = await AttivitaProfessionale.findByPk(req.params.id);
     if (!attivita) return res.status(404).json({ message: "Non trouvé" });
     await attivita.update(req.body);
@@ -35,6 +39,7 @@ export const updateAttivita = async (req, res) => {
 
 export const deleteAttivita = async (req, res) => {
   try {
+    const { AttivitaProfessionale } = req.models;
     const attivita = await AttivitaProfessionale.findByPk(req.params.id);
     if (!attivita) return res.status(404).json({ message: "Non trouvé" });
     await attivita.destroy();
